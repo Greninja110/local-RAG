@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local RAG</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ───────────────────────────────────────────────── -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <button class="hamburger" id="hamburger" title="Toggle sidebar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <span class="sidebar-title">Local RAG</span>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-item active" data-tab="home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+      <span class="nav-label">Chat & Docs</span>
+    </li>
+    <li class="nav-item" data-tab="services">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+      </svg>
+      <span class="nav-label">Services</span>
+    </li>
+    <li class="nav-item" data-tab="settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span class="nav-label">Settings</span>
+    </li>
+  </ul>
+</nav>
+
+<!-- ── Main content ───────────────────────────────────────────── -->
+<main id="main">
+
+  <!-- Tab 1: Chat + Documents -->
+  <div class="tab-panel active" id="tab-home">
+
+    <!-- Left: Documents panel -->
+    <div class="docs-panel">
+      <div class="docs-panel-header">
+        <h2>Documents</h2>
+      </div>
+      <div class="upload-actions">
+        <button class="btn btn-primary" id="btn-upload-files">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload .txt files
+        </button>
+        <input type="file" id="file-input" accept=".txt" multiple style="display:none" />
+        <button class="btn btn-secondary" id="btn-paste-text">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+          Paste text
+        </button>
+      </div>
+      <div class="doc-list" id="doc-list">
+        <div class="empty-state" style="padding:24px;font-size:0.82rem">Loading documents...</div>
+      </div>
+    </div>
+
+    <!-- Right: Chat panel -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <select class="session-select" id="session-select" title="Switch session">
+          <option value="">New session</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="btn-new-session">+ New</button>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="empty-state" id="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          <span>Ask a question about your documents</span>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="scope-bar">
+          <span>Search in:</span>
+          <select id="scope-select">
+            <option value="">All documents</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <textarea
+            class="chat-textarea"
+            id="chat-input"
+            placeholder="Ask a question… (Enter to send, Shift+Enter for newline)"
+            rows="1"
+          ></textarea>
+          <button class="btn btn-primary btn-icon" id="btn-send" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Services -->
+  <div class="tab-panel" id="tab-services">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div>
+        <div class="section-title">Services</div>
+        <div class="section-sub">Monitor and control LM Studio models and Qdrant</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" id="btn-refresh-status">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-secondary" id="btn-discover-models">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Discover Models
+        </button>
+        <button class="btn btn-success" id="btn-start-lms" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start LM Studio Server
+        </button>
+        <button class="btn btn-secondary" id="btn-ensure-collection">
+          Init Qdrant Collection
+        </button>
+      </div>
+    </div>
+
+    <div class="services-grid">
+
+      <!-- LM Studio Server -->
+      <div class="service-card" id="svc-lmstudio">
+        <div class="service-card-header">
+          <div>
+            <div class="service-name">LM Studio Server</div>
+            <div class="service-id">localhost:1234</div>
+          </div>
+          <div class="status-dot offline"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--secondary)">Status: <span class="service-status-text">Checking…</span></div>
+      </div>
+
+      <!-- Qdrant -->
+      <div class="service-card" id="svc-qdrant">
+        <div class="service-card-header">
+          <div>
+            <div class="service-name">Qdrant</div>
+            <div class="service-id">localhost:6333</div>
+          </div>
+          <div class="status-dot offline"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--secondary)">Status: <span class="service-status-text">Checking…</span></div>
+      </div>
+
+      <!-- LLM -->
+      <div class="service-card" id="svc-llm">
+        <div class="service-card-header">
+          <div>
+            <div class="service-name">LLM Model</div>
+            <div class="service-id" style="word-break:break-all">—</div>
+          </div>
+          <div class="status-dot offline"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--secondary);margin-bottom:12px">Status: <span class="service-status-text">Checking…</span></div>
+        <div class="service-card-actions">
+          <button class="btn btn-sm btn-success btn-load" data-model-action="load">Load</button>
+          <button class="btn btn-sm btn-danger btn-unload" data-model-action="unload">Unload</button>
+        </div>
+      </div>
+
+      <!-- Embedding -->
+      <div class="service-card" id="svc-embedding">
+        <div class="service-card-header">
+          <div>
+            <div class="service-name">Embedding Model</div>
+            <div class="service-id" style="word-break:break-all">—</div>
+          </div>
+          <div class="status-dot offline"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--secondary);margin-bottom:12px">Status: <span class="service-status-text">Checking…</span></div>
+        <div class="service-card-actions">
+          <button class="btn btn-sm btn-success btn-load" data-model-action="load">Load</button>
+          <button class="btn btn-sm btn-danger btn-unload" data-model-action="unload">Unload</button>
+        </div>
+      </div>
+
+      <!-- Re-ranker -->
+      <div class="service-card" id="svc-reranker">
+        <div class="service-card-header">
+          <div>
+            <div class="service-name">Re-ranker Model</div>
+            <div class="service-id" style="word-break:break-all">—</div>
+          </div>
+          <div class="status-dot offline"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--secondary);margin-bottom:12px">Status: <span class="service-status-text">Checking…</span></div>
+        <div class="service-card-actions">
+          <button class="btn btn-sm btn-success btn-load" data-model-action="load">Load</button>
+          <button class="btn btn-sm btn-danger btn-unload" data-model-action="unload">Unload</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tab 3: Settings -->
+  <div class="tab-panel" id="tab-settings">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div class="section-title">Settings</div>
+        <div class="section-sub">Configure connections, RAG pipeline, and UI preferences</div>
+      </div>
+      <button class="btn btn-primary" id="btn-save-settings">Save settings</button>
+    </div>
+
+    <!-- Connections -->
+    <div class="settings-section">
+      <h3>Connections</h3>
+      <div class="settings-row">
+        <div class="settings-label">LM Studio URL<div class="settings-sub">Base URL of LM Studio server</div></div>
+        <input class="settings-input" id="s-lms-url" type="text" placeholder="http://localhost:1234" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Qdrant URL<div class="settings-sub">Qdrant REST API URL</div></div>
+        <input class="settings-input" id="s-qdrant-url" type="text" placeholder="http://localhost:6333" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Qdrant Collection<div class="settings-sub">Collection name in Qdrant</div></div>
+        <input class="settings-input" id="s-collection" type="text" placeholder="local_rag" />
+      </div>
+    </div>
+
+    <!-- Models -->
+    <div class="settings-section">
+      <h3>Model Identifiers</h3>
+      <div class="settings-row">
+        <div class="settings-label">LLM Model ID<div class="settings-sub">As shown in LM Studio</div></div>
+        <input class="settings-input" id="s-llm-model" type="text" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Embedding Model ID</div>
+        <input class="settings-input" id="s-embed-model" type="text" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Re-ranker Model ID</div>
+        <input class="settings-input" id="s-rerank-model" type="text" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Embedding Dimensions<div class="settings-sub">1024 for Qwen3-Embedding-0.6B</div></div>
+        <input class="settings-input" id="s-embed-dims" type="number" min="64" max="8192" />
+      </div>
+    </div>
+
+    <!-- RAG Pipeline -->
+    <div class="settings-section">
+      <h3>RAG Pipeline</h3>
+      <div class="settings-row">
+        <div class="settings-label">Chunk size (tokens)<div class="settings-sub">~4 chars per token</div></div>
+        <input class="settings-input" id="s-chunk-size" type="number" min="50" max="2000" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Chunk overlap (tokens)</div>
+        <input class="settings-input" id="s-chunk-overlap" type="number" min="0" max="500" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Top-N (re-ranker ON)<div class="settings-sub">Chunks fetched from Qdrant before re-ranking</div></div>
+        <input class="settings-input" id="s-top-n" type="number" min="1" max="50" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Top-K (re-ranker OFF)<div class="settings-sub">Chunks fetched directly from Qdrant</div></div>
+        <input class="settings-input" id="s-top-k" type="number" min="1" max="20" />
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Re-ranker enabled</div>
+        <label class="toggle">
+          <input type="checkbox" id="s-reranker-toggle" />
+          <div class="toggle-track"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Generation -->
+    <div class="settings-section">
+      <h3>Generation</h3>
+      <div class="settings-row">
+        <div class="settings-label">Temperature<div class="settings-sub">Lower = more factual</div></div>
+        <div class="slider-row" style="width:260px">
+          <input type="range" id="temp-slider" min="0" max="1" step="0.01" />
+          <span class="slider-val" id="temp-val">0.30</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Max output tokens</div>
+        <input class="settings-input" id="s-max-tokens" type="number" min="64" max="8192" />
+      </div>
+    </div>
+
+    <!-- System Prompt -->
+    <div class="settings-section">
+      <h3>System Prompt Template</h3>
+      <div style="font-size:0.8rem;color:var(--secondary);margin-bottom:6px">
+        Use <code style="background:var(--bg);padding:2px 5px;border-radius:3px">{context}</code> and <code style="background:var(--bg);padding:2px 5px;border-radius:3px">{question}</code> as placeholders.
+      </div>
+      <textarea class="settings-textarea" id="s-system-prompt"></textarea>
+    </div>
+
+    <!-- UI -->
+    <div class="settings-section">
+      <h3>Interface</h3>
+      <div class="settings-row">
+        <div class="settings-label">Dark theme</div>
+        <label class="toggle">
+          <input type="checkbox" id="s-theme" />
+          <div class="toggle-track"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Storage -->
+    <div class="settings-section">
+      <h3>Storage</h3>
+      <div class="settings-row">
+        <div class="settings-label">
+          Data directory
+          <div class="settings-sub">settings.json and sessions/ are here</div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--accent);word-break:break-all;max-width:360px" id="s-data-path">loading…</div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ── Paste Modal ──────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-paste">
+  <div class="modal">
+    <h3>Paste text document</h3>
+    <input type="text" id="paste-name" placeholder="Document name (e.g. meeting-notes)" />
+    <textarea id="paste-content" placeholder="Paste your text content here…"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-paste-cancel">Cancel</button>
+      <button class="btn btn-primary" id="btn-paste-confirm">Index</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Discover Models Modal ──────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-discover">
+  <div class="modal" style="width:560px">
+    <h3>Models available in LM Studio</h3>
+    <p style="font-size:0.8rem;color:var(--secondary);margin-bottom:14px">
+      Copy an exact model ID and paste it into <strong>Settings → Model Identifiers</strong>.
+    </p>
+    <div id="discover-list" style="max-height:360px;overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-discover-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
